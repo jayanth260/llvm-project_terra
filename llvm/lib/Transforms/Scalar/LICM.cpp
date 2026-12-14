@@ -2188,7 +2188,11 @@ static bool pointerInvalidatedByLoop(const SinkAndHoistDependencies &Deps,
     MemoryAccess *Source = getClobberingMemoryAccess(*MSSA, BAA, Flags, MU);
     return !MSSA->isLiveOnEntryDef(Source) &&
            CurLoop->contains(Source->getBlock()) &&
-           !(InvariantGroup && Source->getBlock() == CurLoop->getHeader() && isa<MemoryPhi>(Source));
+           !(InvariantGroup && Source->getBlock() == CurLoop->getHeader() && 
+                   isa<MemoryPhi>(Source) &&
+                // TODO: This is could be too conservative. Would need to handle multiple latches 
+                // and preserve the other memory and execution-safety checks.
+                   I.getParent() == CurLoop->getHeader());
   }
 
   // For sinking, we'd need to check all Defs below this use. The getClobbering
